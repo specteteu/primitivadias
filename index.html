@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Origens - Primitivadias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES
+    ============================================================ */
+    :root {
+      --bg: #060810;
+      --bg2: #0c0e1a;
+      --card-bg: rgba(12, 15, 28, 0.88);
+      --border: rgba(255,255,255,0.07);
+      --text: #dde2f5;
+      --text2: #8891c4;
+      --muted: #404878;
+      --pos: #22dd88;
+      --neg: #f05050;
+      --neu: #f0c030;
+    }
+
+    /* ============================================================
+       RESET
+    ============================================================ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       CANVAS + GRID OVERLAY
+    ============================================================ */
+    #canvas-bg {
+      position: fixed; inset: 0;
+      z-index: 0; pointer-events: none;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(80,100,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80,100,255,.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* ============================================================
+       WRAPPER
+    ============================================================ */
+    #app { position: relative; z-index: 1; }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    header {
+      text-align: center;
+      padding: 70px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .halo {
+      position: absolute; top: -40px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 260px;
+      background: radial-gradient(ellipse, rgba(100,110,255,.14) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .78rem; letter-spacing: 7px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 6vw, 3.8rem);
+      font-weight: 900; letter-spacing: 3px;
+      background: linear-gradient(130deg, #ffffff 0%, #8890ff 45%, #c87fff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .sub {
+      font-size: .95rem; color: var(--text2);
+      max-width: 480px; margin: 0 auto 28px;
+    }
+
+    /* Stat pills */
+    .stat-row {
+      display: flex; justify-content: center; gap: 20px;
+      flex-wrap: wrap; margin-bottom: 4px;
+    }
+    .stat-pill {
+      padding: 5px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .78rem; color: var(--text2);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .stat-pill b { font-family: 'Orbitron', monospace; font-size: .9rem; color: #8890ff; }
+
+    /* Decorative line */
+    .h-line {
+      width: 220px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(140,140,255,.4), transparent);
+      margin: 28px auto 0;
+    }
+
+    /* ============================================================
+       CONTROLS – SEARCH + FILTER
+    ============================================================ */
+    .controls {
+      max-width: 1180px; margin: 36px auto 0;
+      padding: 0 20px 0;
+    }
+    .search-wrap {
+      position: relative; margin-bottom: 16px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 18px;
+      color: var(--muted); pointer-events: none;
+    }
+    #search {
+      width: 100%; padding: 14px 14px 14px 48px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(130,140,255,.25);
+      border-radius: 12px; color: var(--text);
+      font-family: 'Exo 2', sans-serif; font-size: .95rem;
+      outline: none; transition: all .3s;
+    }
+    #search:focus {
+      border-color: rgba(130,140,255,.6);
+      background: rgba(130,140,255,.07);
+      box-shadow: 0 0 24px rgba(130,140,255,.12);
+    }
+    #search::placeholder { color: var(--muted); }
+
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .f-btn {
+      padding: 7px 15px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.025);
+      color: var(--text2);
+      font-family: 'Exo 2', sans-serif; font-size: .78rem;
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+      user-select: none;
+    }
+    .f-btn:hover { background: rgba(130,140,255,.12); border-color: rgba(130,140,255,.4); color: #9aa0ff; }
+    .f-btn.active {
+      background: rgba(130,140,255,.18); border-color: rgba(130,140,255,.55);
+      color: #b0b8ff;
+    }
+
+    /* results info */
+    .results-info {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .78rem; color: var(--muted);
+      padding: 12px 0 0;
+      text-align: right;
+    }
+
+    /* ============================================================
+       GRID
+    ============================================================ */
+    .grid {
+      max-width: 1400px; margin: 28px auto 80px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(308px, 1fr));
+      gap: 22px;
+    }
+
+    /* ============================================================
+       CARD
+    ============================================================ */
+    .card {
+      --cr: 130,140,200; /* overridden per card */
+      background: var(--card-bg);
+      border: 1px solid rgba(var(--cr), .14);
+      border-radius: 16px; overflow: hidden;
+      cursor: pointer; position: relative;
+      backdrop-filter: blur(12px);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1),
+                  box-shadow .35s ease, border-color .35s ease;
+      animation: fadeUp .55s ease both;
+    }
+    .card::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(var(--cr),.07) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .card:hover {
+      transform: translateY(-7px) scale(1.012);
+      border-color: rgba(var(--cr), .5);
+      box-shadow: 0 22px 60px rgba(var(--cr),.2),
+                  0 0 30px rgba(var(--cr),.08) inset;
+    }
+    .card.hidden { display: none; }
+
+    /* top colour band */
+    .c-band {
+      height: 5px;
+      background: linear-gradient(90deg, rgb(var(--cr)) 0%, rgba(var(--cr),.15) 100%);
+    }
+
+    .c-body { padding: 18px 18px 14px; }
+
+    /* header row */
+    .c-head {
+      display: flex; align-items: flex-start;
+      gap: 13px; margin-bottom: 12px;
+    }
+    .c-icon {
+      font-size: 2rem; width: 50px; height: 50px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(var(--cr),.12);
+      border: 1px solid rgba(var(--cr),.22);
+      border-radius: 11px; flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(var(--cr),.35));
+    }
+    .c-info { flex: 1; min-width: 0; }
+    .c-name {
+      font-family: 'Orbitron', monospace;
+      font-size: .88rem; font-weight: 700;
+      color: rgb(var(--cr));
+      text-shadow: 0 0 14px rgba(var(--cr),.45);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .c-player {
+      font-size: .68rem; color: var(--muted);
+      font-style: italic; margin-top: 2px;
+    }
+    .c-badge {
+      flex-shrink: 0;
+      font-size: .65rem; padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(var(--cr),.1);
+      color: rgb(var(--cr));
+      border: 1px solid rgba(var(--cr),.22);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600; letter-spacing: .8px;
+      white-space: nowrap;
+    }
+
+    /* ability pills preview */
+    .c-pills {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      margin-bottom: 12px; min-height: 24px;
+    }
+    .pill {
+      font-size: .65rem; padding: 2px 9px;
+      border-radius: 20px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    }
+    .pill.p { background: rgba(34,221,136,.1); color: #22dd88; border: 1px solid rgba(34,221,136,.22); }
+    .pill.n { background: rgba(240,80,80,.1); color: #f05050; border: 1px solid rgba(240,80,80,.22); }
+    .pill.u { background: rgba(240,192,48,.1); color: #f0c030; border: 1px solid rgba(240,192,48,.22); }
+
+    /* footer */
+    .c-foot {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,.05);
+      padding-top: 10px;
+    }
+    .c-counts { display: flex; gap: 10px; }
+    .cnt {
+      font-size: .7rem; color: var(--muted);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot.p { background: #22dd88; }
+    .dot.n { background: #f05050; }
+    .dot.u { background: #f0c030; }
+    .c-more {
+      font-size: .7rem; color: rgba(var(--cr),.65);
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* ============================================================
+       NO RESULTS
+    ============================================================ */
+    .no-res {
+      grid-column: 1/-1;
+      text-align: center; padding: 80px 20px;
+      color: var(--muted);
+      font-family: 'Orbitron', monospace; font-size: .9rem;
+      display: none;
+    }
+
+    /* ============================================================
+       MODAL OVERLAY
+    ============================================================ */
+    #overlay {
+      position: fixed; inset: 0;
+      background: rgba(3,4,12,.87);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      opacity: 0; visibility: hidden;
+      transition: opacity .3s, visibility .3s;
+    }
+    #overlay.open { opacity: 1; visibility: visible; }
+
+    /* ============================================================
+       MODAL BOX
+    ============================================================ */
+    #modal {
+      --mr: 130,140,200;
+      background: #0b0d1c;
+      border: 1px solid rgba(var(--mr),.38);
+      border-radius: 20px;
+      max-width: 660px; width: 100%;
+      max-height: 88vh; overflow-y: auto;
+      position: relative;
+      transform: scale(.9) translateY(24px);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 30px 100px rgba(var(--mr),.22),
+                  0 0 50px rgba(var(--mr),.09) inset;
+    }
+    #overlay.open #modal { transform: scale(1) translateY(0); }
+
+    /* custom scrollbar on modal */
+    #modal::-webkit-scrollbar { width: 4px; }
+    #modal::-webkit-scrollbar-track { background: transparent; }
+    #modal::-webkit-scrollbar-thumb { background: rgba(var(--mr),.35); border-radius: 4px; }
+
+    /* modal banner */
+    .m-banner {
+      position: relative; overflow: hidden;
+      padding: 30px 24px 20px;
+      background: linear-gradient(135deg, rgba(var(--mr),.28) 0%, rgba(var(--mr),.06) 60%, transparent 100%);
+      border-bottom: 1px solid rgba(var(--mr),.18);
+      border-radius: 20px 20px 0 0;
+      display: flex; align-items: flex-end; gap: 16px;
+    }
+    .m-banner::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -48deg, transparent, transparent 12px,
+        rgba(var(--mr),.025) 12px, rgba(var(--mr),.025) 13px
+      );
+    }
+    .m-icon {
+      font-size: 3.2rem; position: relative; z-index: 1;
+      filter: drop-shadow(0 0 14px rgba(var(--mr),.5));
+      flex-shrink: 0;
+    }
+    .m-title { position: relative; z-index: 1; flex: 1; }
+    .m-name {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.1rem,4vw,1.6rem); font-weight: 900;
+      color: rgb(var(--mr));
+      text-shadow: 0 0 24px rgba(var(--mr),.5);
+      line-height: 1.2;
+    }
+    .m-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .m-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 8px; cursor: pointer;
+      color: var(--text2); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10; transition: all .2s;
+    }
+    .m-close:hover {
+      background: rgba(240,80,80,.15);
+      border-color: rgba(240,80,80,.4); color: #f05050;
+    }
+
+    /* modal body */
+    .m-body { padding: 22px 22px 26px; }
+
+    /* section label */
+    .sec-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .72rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px; margin-top: 18px;
+    }
+    .sec-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,.07), transparent);
+    }
+    .sec-label:first-child { margin-top: 0; }
+
+    /* ability rows */
+    .m-abilities { display: flex; flex-direction: column; gap: 9px; }
+    .m-ab {
+      padding: 12px 14px; border-radius: 10px;
+      display: flex; gap: 11px; align-items: flex-start;
+      border: 1px solid; transition: transform .18s;
+    }
+    .m-ab:hover { transform: translateX(5px); }
+    .m-ab.p { background: rgba(34,221,136,.05); border-color: rgba(34,221,136,.18); }
+    .m-ab.n { background: rgba(240,80,80,.05);  border-color: rgba(240,80,80,.18);  }
+    .m-ab.u { background: rgba(240,192,48,.05); border-color: rgba(240,192,48,.18); }
+    .ab-ico { font-size: .95rem; flex-shrink: 0; margin-top: 1px; }
+    .ab-info { flex: 1; }
+    .ab-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; font-size: .9rem; margin-bottom: 3px;
+    }
+    .m-ab.p .ab-name { color: #22dd88; }
+    .m-ab.n .ab-name { color: #f05050; }
+    .m-ab.u .ab-name { color: #f0c030; }
+    .ab-desc {
+      font-size: .82rem; color: var(--text2);
+      line-height: 1.55;
+    }
+
+    /* empty state for Humano */
+    .empty-origin {
+      text-align: center; padding: 30px 10px;
+      color: var(--muted); font-family: 'Rajdhani', sans-serif;
+      font-size: .9rem; letter-spacing: 1px;
+    }
+
+    /* ============================================================
+       ANIMATIONS
+    ============================================================ */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ============================================================
+       SCROLLBAR (global)
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: rgba(130,140,255,.25); border-radius: 3px; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.6rem; }
+      .m-name { font-size: 1.1rem; }
+      .m-banner { padding: 22px 16px 16px; }
+      .m-body { padding: 16px 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== PARTICLE CANVAS ===== -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- ===== APP ===== -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="halo"></div>
+    <div class="eyebrow">⚡ Server Minecraft </div>
+    <h1>Origens - Primitivadias</h1>
+    <p class="sub">Escolha sua origem. Descubra seus poderes. Desbrave o mundo.</p>
+    <div class="stat-row">
+      <div class="stat-pill"><b id="cnt-total">38</b> origens disponíveis</div>
+      <div class="stat-pill" style="color:#22dd88;border-color:rgba(34,221,136,.2)">
+        <span style="width:7px;height:7px;border-radius:50%;background:#22dd88;display:inline-block"></span>
+        habilidades positivas
+      </div>
+      <div class="stat-pill" style="color:#f05050;border-color:rgba(240,80,80,.2)">
+        <span style="width:7px;height:7px;border-radius:50%;background:#f05050;display:inline-block"></span>
+        desvantagens
+      </div>
+      <div class="stat-pill" style="color:#f0c030;border-color:rgba(240,192,48,.2)">
+        <span style="width:7px;height:7px;border-radius:50%;background:#f0c030;display:inline-block"></span>
+        neutras / únicas
+      </div>
+    </div>
+    <div class="h-line"></div>
+  </header>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="search" type="text" placeholder="Buscar origem ou habilidade...">
+    </div>
+    <div class="filters" id="filters">
+      <button class="f-btn active" data-f="all">🌐 Todos</button>
+      <button class="f-btn" data-f="aereo">🦅 Aéreo</button>
+      <button class="f-btn" data-f="aquatico">🌊 Aquático</button>
+      <button class="f-btn" data-f="nether">🔥 Nether</button>
+      <button class="f-btn" data-f="animal">🐾 Animal</button>
+      <button class="f-btn" data-f="sombrio">💀 Sombrio</button>
+      <button class="f-btn" data-f="mecanico">⚙️ Mecânico</button>
+      <button class="f-btn" data-f="especial">✨ Especial</button>
+      <button class="f-btn" data-f="neutro">👤 Neutro</button>
+    </div>
+    <div class="results-info" id="results-info"></div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid" id="grid">
+    <div class="no-res" id="no-res">🔭 Nenhuma origem encontrada para esta busca...</div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ===== MODAL ===== -->
+<div id="overlay">
+  <div id="modal">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* ----------------------------------------------------------------
+   DATA — all origins
+---------------------------------------------------------------- */
+const ORIGINS = [
+  {
+    id:'humano', name:'Humano', icon:'👤',
+    rgb:'158,158,158', cat:'neutro', player:null,
+    abilities:[]
+  },
+  {
+    id:'avian', name:'Avian', icon:'🦅',
+    rgb:'100,181,246', cat:'aereo', player:null,
+    abilities:[
+      {n:'Peso-pena',     d:'Cai lentamente de alturas; se agachar, o efeito some.',t:'+'},
+      {n:'Ar fresco',     d:'Para dormir é necessário estar acima da camada 86.',t:'-'},
+      {n:'Ventania',      d:'Você é mais rápido que os demais.',t:'+'},
+      {n:'Ovíparo',       d:'Quando acorda de manhã você põe um ovo (kkkk?).',t:'~'},
+      {n:'Como o ar',     d:'Ao correr no ar você se move mais rápido.',t:'+'},
+      {n:'Vegetariano',   d:'Não pode comer carne.',t:'-'},
+    ]
+  },
+  {
+    id:'aracnideo', name:'Aracnídeo', icon:'🕷️',
+    rgb:'180,90,230', cat:'animal', player:null,
+    abilities:[
+      {n:'Escalada',       d:'Consegue subir paredes pulando várias vezes ou segurando o pulo para subir; agache para agarrar a parede (alternável pela primeira habilidade).',t:'+'},
+      {n:'Tecelã',         d:'Quando acerta um inimigo com a mão vazia ele fica preso em uma teia (espere um pequeno cooldown para usar de novo).',t:'+'},
+      {n:'Senso de Aranha',d:'Consegue ver no escuro quando não está na água.',t:'+'},
+      {n:'Carnívora',      d:'Não pode comer vegetais.',t:'-'},
+      {n:'Frágil',         d:'Tem 3 corações a menos que um ser humano normal (7 corações totais).',t:'-'},
+    ]
+  },
+  {
+    id:'elytriano', name:'Elytriano', icon:'🪽',
+    rgb:'0,210,225', cat:'aereo', player:null,
+    abilities:[
+      {n:'Alado',              d:'Você tem asas de elytra mesmo sem precisar usar uma.',t:'+'},
+      {n:'Presente dos Ventos',d:'A cada 30 segundos você pode se lançar 20 blocos no ar ao usar o poder primário.',t:'+'},
+      {n:'Combatente Aéreo',   d:'Você dá mais dano enquanto voa de elytra.',t:'+'},
+      {n:'Exigindo Mobilidade',d:'Não pode usar armadura de nível acima da de ferro (diamante e netherite bloqueados).',t:'-'},
+      {n:'Claustrofobia',      d:'Ficar em um lugar com teto baixo te deixa lento e te enfraquece.',t:'-'},
+      {n:'Ossos Frágeis',      d:'Você toma mais dano ao cair de altura ou bater em blocos enquanto voa.',t:'-'},
+    ]
+  },
+  {
+    id:'shulk', name:'Shulk', icon:'🐚',
+    rgb:'175,140,220', cat:'mecanico', player:null,
+    abilities:[
+      {n:'Acumulador',    d:'Você tem acesso a 9 slots adicionais (acessado olhando para baixo e interagindo com o chão enquanto agacha).',t:'+'},
+      {n:'Pele Rígida',   d:'Mesmo sem usar armadura, sua pele fornece proteção natural.',t:'+'},
+      {n:'Braços Fortes', d:'Você é forte o suficiente para quebrar blocos naturais sem picaretas, além de quebrar todos os blocos mais rápido.',t:'+'},
+      {n:'Desajeitado',   d:'O jeito que suas mãos são formadas não te deixa segurar um escudo.',t:'-'},
+      {n:'Grande Apetite',d:'Você tem mais fome que os demais.',t:'-'},
+    ]
+  },
+  {
+    id:'felino', name:'Felino', icon:'🐱',
+    rgb:'255,155,50', cat:'animal', player:null,
+    abilities:[
+      {n:'Acrobacias',       d:'Não toma dano de queda.',t:'+'},
+      {n:'Tornozelos Velozes',d:'Você pode pular mais alto enquanto corre.',t:'+'},
+      {n:'Patas de Veludo',  d:'Seus passos não causam nenhuma vibração (em relação ao sculk).',t:'+'},
+      {n:'Nove Vidas',       d:'Você tem nove corações de vida.',t:'+'},
+      {n:'Braços Fracos',    d:'Você não consegue quebrar pedras naturais se houver mais de 2 pedras adjacentes; efeito some com força.',t:'-'},
+      {n:'Aparência Gatuna', d:'Creepers e Phantoms têm medo de você (Creepers só explodem se você atacar primeiro).',t:'+'},
+      {n:'Noturno',          d:'Consegue ver no escuro se não estiver na água.',t:'+'},
+    ]
+  },
+  {
+    id:'enderiano', name:'Enderiano', icon:'👁️',
+    rgb:'180,60,255', cat:'sombrio', player:null,
+    abilities:[
+      {n:'Teleportação',    d:'Quando quiser, pode atirar uma pérola do fim que dá dano usando o poder primário, permitindo teleporte.',t:'+'},
+      {n:'Pele Rígida',     d:'2 corações a mais que seres humanos comuns (12 no total).',t:'+'},
+      {n:'Hidrofobia',      d:'Recebe dano ao entrar em contato com a água.',t:'-'},
+      {n:'Medo da Colheita',d:'Você tem MUITO medo de abóboras, tornando impossível comê-las.',t:'-'},
+      {n:'Corpo Esguio',    d:'É meio bloco maior que um ser humano comum e corre mais rápido; cabe em espaços de 2 blocos ao agachar.',t:'~'},
+    ]
+  },
+  {
+    id:'merling', name:'Merling', icon:'🧜',
+    rgb:'0,185,235', cat:'aquatico', player:null,
+    abilities:[
+      {n:'Brânquias',         d:'Consegue respirar debaixo d\'água e não fora dela.',t:'~'},
+      {n:'Olhos Molhados',    d:'Sua visão debaixo d\'água é perfeita.',t:'+'},
+      {n:'Afinidade Aquática',d:'Consegue quebrar blocos debaixo d\'água de forma normal.',t:'+'},
+      {n:'Barbatanas',        d:'Velocidade debaixo d\'água elevada.',t:'+'},
+    ]
+  },
+  {
+    id:'blazeborn', name:'Blazeborn', icon:'🔥',
+    rgb:'255,85,40', cat:'nether', player:null,
+    abilities:[
+      {n:'Imunidade ao Fogo', d:'Você é imune a todos os danos relacionados a fogo.',t:'+'},
+      {n:'Habitante do Nether',d:'Seu spawn natural é no Nether.',t:'~'},
+      {n:'Fúria em Chamas',   d:'Quando está pegando fogo, você dá mais dano com seus ataques.',t:'+'},
+      {n:'Sangue Quente',     d:'Venenos evaporam no seu corpo quente — imune a veneno e fome.',t:'+'},
+      {n:'Hidrofobia',        d:'Você leva dano ao entrar na água.',t:'-'},
+    ]
+  },
+  {
+    id:'phantom', name:'Phantom', icon:'👻',
+    rgb:'130,155,175', cat:'sombrio', player:null,
+    abilities:[
+      {n:'Forma Fantasmagórica',d:'Consegue mudar entre a forma humana e a forma de fantasma usando o poder primário.',t:'+'},
+      {n:'Assombração',         d:'Na forma fantasma, atravessa blocos sólidos (exceto obsidian). Consegue ver através de paredes ao pular dentro de um bloco; agache para sair do modo Xray.',t:'+'},
+      {n:'Invisibilidade',      d:'Enquanto na forma fantasma, você fica invisível.',t:'+'},
+      {n:'Translúcido',         d:'Sua skin é translúcida.',t:'~'},
+      {n:'Fotoalérgico',        d:'Começa a queimar no sol se não estiver invisível.',t:'-'},
+      {n:'Metabolismo Rápido',  d:'Ficar na forma de fantasma te dá mais fome.',t:'-'},
+      {n:'Frágil',              d:'Tem 3 corações a menos.',t:'-'},
+    ]
+  },
+  {
+    id:'lhama', name:'Lhama', icon:'🦙',
+    rgb:'170,225,110', cat:'animal', player:'Emerson',
+    abilities:[
+      {n:'Cusparada',   d:'Consegue cuspir usando o poder primário.',t:'+'},
+      {n:'Cavalgável',  d:'Pode ser cavalgado por outras pessoas; pule enquanto agacha para expulsar os outros (coragem!).',t:'~'},
+      {n:'Baú Especial',d:'Tem acesso a 5 slots de inventário extras (interagindo enquanto agacha e olha para baixo).',t:'+'},
+      {n:'Rapidinha',   d:'Você é mais rápido que o ser humano normal enquanto corre.',t:'+'},
+      {n:'Vegetariano', d:'Não come carne.',t:'-'},
+    ]
+  },
+  {
+    id:'pato', name:'Pato', icon:'🦆',
+    rgb:'255,218,30', cat:'animal', player:'Welly',
+    abilities:[
+      {n:'Treinado',       d:'Você tem uma espada de ferro permanente (agache para pegá-la de volta se perder).',t:'+'},
+      {n:'Scat Explosivo', d:'Consegue CAGAR uma TNT a cada 30 segundos ao usar seu poder primário; você será lançado para cima e ganhará queda lenta por um curto período.',t:'+'},
+      {n:'Pés Aquáticos',  d:'Consegue nadar mais rápido que um ser humano.',t:'+'},
+      {n:'Anão',           d:'Tem 1 bloco de altura.',t:'-'},
+      {n:'Espéculos',      d:'Seus espéculos não te permitem usar escudos.',t:'-'},
+      {n:'Frágil',         d:'Tem 3 corações a menos que o normal.',t:'-'},
+      {n:'TERRORISTA',     d:'Você é conhecido pelos seus atos de terrorismo; Villagers têm medo de você e Golens de Ferro te atacam.',t:'-'},
+    ]
+  },
+  {
+    id:'fofura', name:'Alerta de Fofura', icon:'🌸',
+    rgb:'255,100,175', cat:'especial', player:null,
+    abilities:[
+      {n:'Fofura',                d:'Por ser muito fofa, todas as entidades abaixam a guarda ao redor, fazendo com que tomem mais dano de seus ataques.',t:'+'},
+      {n:'Abraços Regenerativos', d:'Ao agachar por 4 segundos, a entidade mais perto em um raio curto recuperará uma parte da vida.',t:'+'},
+      {n:'Proeza da Escalada',    d:'Consegue escalar qualquer parede ao pular continuamente ou segurando o pulo; toque a parede para descer e agache para segurar (alternável com o poder primário).',t:'+'},
+      {n:'Ágil',                  d:'É mais rápida que humanos comuns.',t:'+'},
+      {n:'Crescimento Atrofiado', d:'Metade de um bloco menor que seres humanos comuns.',t:'-'},
+      {n:'Dorminhoco',            d:'Você demora 30 segundos para acordar nas manhãs.',t:'-'},
+      {n:'Frágil',                d:'3 corações a menos.',t:'-'},
+      {n:'Dieta de Carne',        d:'Não pode comer vegetais.',t:'-'},
+    ]
+  },
+  {
+    id:'troll', name:'Troll', icon:'🧌',
+    rgb:'80,200,80', cat:'especial', player:null,
+    abilities:[
+      {n:'Tendências Criminosas',d:'Você sempre tem um isqueiro com você (agache para recuperar se perdeu).',t:'+'},
+      {n:'Proteção Troll',       d:'Imune a dano de fogo e dano reduzido de lava, explosivos e queda.',t:'+'},
+      {n:'Bolsos Explosivos',    d:'Você pode puxar uma TNT a cada 30 segundos ao agachar.',t:'+'},
+      {n:'Impulsividade',        d:'Aleatoriamente ganha velocidade e força a cada 3 a 5 minutos.',t:'~'},
+      {n:'Raiva',                d:'Ao usar o poder primário, todas as entidades em raio de 3 blocos tomam 2 corações de dano (30 seg de cooldown).',t:'+'},
+      {n:'Escapista',            d:'Meio bloco menor que humanos comuns.',t:'-'},
+      {n:'Grande Apetite',       d:'Você tem mais fome que os demais.',t:'-'},
+      {n:'TERRORISTA',           d:'Conhecido pelos seus atos; Villagers têm medo de você e Golens de Ferro te atacam.',t:'-'},
+    ]
+  },
+  {
+    id:'vaca', name:'Vaca', icon:'🐄',
+    rgb:'205,165,120', cat:'animal', player:null,
+    abilities:[
+      {n:'Pânico',           d:'Corre mais rápido quando tem 4 corações ou menos.',t:'+'},
+      {n:'Carnuda',          d:'Sempre usa armadura de couro inquebrável.',t:'+'},
+      {n:'Produtora de Leite',d:'A maioria dos status negativos não tem efeito em você.',t:'+'},
+      {n:'Dieta de Trigo',   d:'Só pode comer trigo ou grama (agache em um bloco de terra para comer a grama — 30 seg de cooldown).',t:'-'},
+    ]
+  },
+  {
+    id:'dire-wolf', name:'Lobo Terrível', icon:'🐺',
+    rgb:'100,130,165', cat:'animal', player:null,
+    abilities:[
+      {n:'Sanguinário',          d:'Você CLAMA por carne, recebendo um boost de força enquanto ataca.',t:'+'},
+      {n:'Andarilho das Cavernas',d:'Você cura mais rápido em lugares com teto baixo.',t:'+'},
+      {n:'Caçador Natural',      d:'Seus ancestrais te passaram habilidades de caça: 2 corações extras, visão noturna e velocidade extra à noite.',t:'+'},
+      {n:'Magro',                d:'Seu tamanho não mudou muito — você tem apenas 1,5 bloco de altura.',t:'-'},
+      {n:'Carnívoro',            d:'Só pode comer comidas com carne.',t:'-'},
+      {n:'Ativo',                d:'Perde fome mais rápido.',t:'-'},
+      {n:'Cabeça de Lobo',       d:'Usar capacetes é impossível devido ao formato da sua cabeça.',t:'-'},
+    ]
+  },
+  {
+    id:'frogling', name:'Frogling', icon:'🐸',
+    rgb:'90,200,90', cat:'animal', player:null,
+    abilities:[
+      {n:'Pernas de Sapo',  d:'É mais rápido em terra e água, pula mais alto enquanto corre e tem um pulo maior se pular enquanto agacha.',t:'+'},
+      {n:'Pulmões de Sapo', d:'Consegue respirar mais debaixo d\'água.',t:'+'},
+      {n:'Estômago de Sapo',d:'Imune aos efeitos negativos de sua dieta.',t:'+'},
+      {n:'Dieta de Sapo',   d:'Você só pode comer carne podre e olhos de aranha.',t:'-'},
+      {n:'Barrigona',       d:'Ao correr, te dá mais fome.',t:'-'},
+      {n:'Pele Mucosa',     d:'Tem 2 corações a menos e recebe o dobro de dano de fogo.',t:'-'},
+    ]
+  },
+  {
+    id:'cabra', name:'Cabra', icon:'🐐',
+    rgb:'210,210,235', cat:'animal', player:null,
+    abilities:[
+      {n:'Pulo Alto',          d:'Você tem um pulo duplo (5 seg de cooldown).',t:'+'},
+      {n:'Pernas Fortes',      d:'Você não leva dano de queda reduzido.',t:'+'},
+      {n:'Atacante Ágil',      d:'Você dá mais dano enquanto corre.',t:'+'},
+      {n:'Pulo Mais Alto Ainda',d:'Você pula mais alto enquanto corre.',t:'+'},
+      {n:'Elevação',           d:'Para dormir, sua cama precisa estar acima de 92 blocos de altura.',t:'-'},
+      {n:'Frágil',             d:'Você tem 2 corações de vida a menos.',t:'-'},
+      {n:'Pelo Grosso',        d:'Fica lento em biomas quentes (desertos, savanas, mesa) por causa da sua pelugem.',t:'-'},
+      {n:'Vegetariano',        d:'Só come vegetais.',t:'-'},
+    ]
+  },
+  {
+    id:'coelho', name:'Coelho', icon:'🐇',
+    rgb:'255,185,100', cat:'animal', player:null,
+    abilities:[
+      {n:'Pernas de Coelho', d:'Pula mais alto e se move mais rápido que o normal.',t:'+'},
+      {n:'Cavador de Buracos',d:'Você minera mais rápido em lugares de teto baixo.',t:'+'},
+      {n:'Dedão Verde',      d:'Durante o dia você pega 1 farinha de osso a cada minuto (cerca de 6 a 8 por dia).',t:'+'},
+      {n:'Deste Tamanho 🤏', d:'Tem 1 bloco de tamanho.',t:'-'},
+      {n:'Corpo Fraco',      d:'Apenas 5 corações de vida.',t:'-'},
+      {n:'Vegetariano',      d:'Não pode comer carne.',t:'-'},
+    ]
+  },
+  {
+    id:'guaxinim', name:'Guaxinim-Rei', icon:'🦝',
+    rgb:'160,195,205', cat:'animal', player:null,
+    abilities:[
+      {n:'Visão Guaxinística',d:'Visão no escuro.',t:'+'},
+      {n:'Garras Afiadas',   d:'Você dá dano extra com armas de ferro.',t:'+'},
+      {n:'Corredor',         d:'Você fica mais rápido enquanto corre.',t:'+'},
+      {n:'Muito Legal',      d:'Você é muito legal!!!',t:'~'},
+      {n:'Comedor de Lixo',  d:'Só pode comer carne podre, mas não é afetado pela fome negativa e comer ela te cura.',t:'~'},
+      {n:'Frágil',           d:'Tem 2 corações a menos.',t:'-'},
+    ]
+  },
+  {
+    id:'ovelha', name:'Ovelha', icon:'🐑',
+    rgb:'200,160,225', cat:'animal', player:null,
+    abilities:[
+      {n:'Extra Fofa',             d:'Ao agachar pode pegar de 1 a 3 lãs a cada minuto.',t:'+'},
+      {n:'Nascida e Criada',       d:'Ganha 32 lãs ao entrar no jogo pela 1ª vez.',t:'+'},
+      {n:'Agradável e Aconchegante',d:'Mais rápida em lugares frios, mais lenta em lugares quentes.',t:'~'},
+      {n:'Isolamento',             d:'Não pode usar armadura, mas toma dano reduzido de todas as fontes.',t:'~'},
+      {n:'Dieta de Trigo',         d:'Só pode comer pão ou grama ao agachar em bloco de grama (30 seg de cooldown).',t:'-'},
+    ]
+  },
+  {
+    id:'slime', name:'Slime', icon:'🟩',
+    rgb:'140,215,0', cat:'mecanico', player:null,
+    abilities:[
+      {n:'Corpo Elástico',    d:'Pula mais alto, não toma dano de queda no tamanho máximo; pode pular ainda mais alto com o poder primário; toma apenas 25% de dano de maça.',t:'+'},
+      {n:'Separação',         d:'Quando morre, diminui para metade do tamanho (e metade da vida) se estiver no tamanho máximo.',t:'~'},
+      {n:'Absorção de Choque',d:'Toma dano reduzido no geral e ainda menos de projéteis (desativado com armadura de ferro ou melhor).',t:'+'},
+      {n:'Resíduo Gosmento',  d:'Dropa uma bola de slime ao morrer.',t:'~'},
+      {n:'Corpo Líquido',     d:'A água que te compõe evapora se muito quente e congela se muito frio; você se desfaz na água.',t:'-'},
+      {n:'Pés Grudentos',     d:'Não consegue correr por muito tempo.',t:'-'},
+    ]
+  },
+  {
+    id:'besouro', name:'Besouro', icon:'🪲',
+    rgb:'155,105,65', cat:'animal', player:null,
+    abilities:[
+      {n:'Casca de Besouro',       d:'Só pode usar armadura de malha, mas recebe níveis de resistência dependendo de quanto usa.',t:'~'},
+      {n:'Chifre de Besouro',      d:'Você começa com uma espada de pedra, mas é sua única arma.',t:'~'},
+      {n:'Pequeninico',            d:'Apenas 1 bloco de altura.',t:'-'},
+      {n:'Não-à-Prova-de-Insetos', d:'Toma o dobro de dano de fogo e tem a metade da respiração de humanos debaixo d\'água.',t:'-'},
+      {n:'Temperaturas',           d:'Você não sobrevive por muito tempo em biomas quentes ou frios.',t:'-'},
+    ]
+  },
+  {
+    id:'ravager', name:'Ravager', icon:'🐂',
+    rgb:'205,80,70', cat:'animal', player:null,
+    abilities:[
+      {n:'Poder Ravager',       d:'Sua grossa pele e músculos fazem de você um oponente temido, com força e resistência sem igual.',t:'+'},
+      {n:'Grande Companhia',    d:'Pode ser cavalgado por 2 pessoas.',t:'~'},
+      {n:'Grito Poderoso',      d:'Você ataca com knockback 2 em qualquer arma.',t:'+'},
+      {n:'Aparência Enganadora',d:'Illageres não vão te atacar, a não ser que sejam provocados.',t:'+'},
+      {n:'Resistência Adquirida',d:'2 corações a mais que alguém normal.',t:'+'},
+      {n:'Familiares',          d:'Ser parente de um Ravager te fez maior que a maioria (3,5 blocos de tamanho...).',t:'~'},
+      {n:'Pernas Resistentes',  d:'Menos knockback ao ser acertado.',t:'+'},
+      {n:'Fome para a Batalha', d:'Mais fome quando estiver batalhando.',t:'-'},
+      {n:'Leporifobia',         d:'Não consegue comer carne de coelho.',t:'-'},
+      {n:'Feito de Aço',        d:'Lentidão de graça.',t:'-'},
+      {n:'Peso-Pesado',         d:'Não consegue se movimentar bem em água.',t:'-'},
+      {n:'Grande Dificuldade',  d:'Não consegue usar escudos.',t:'-'},
+      {n:'Velho Inimigo',       d:'O Golem de Ferro te ataca.',t:'-'},
+    ]
+  },
+  {
+    id:'abelha', name:'Abelha', icon:'🐝',
+    rgb:'255,200,0', cat:'aereo', player:null,
+    abilities:[
+      {n:'Produtora de Mel',d:'Ao agachar em cima de uma flor com garrafa de vidro na mão, você enche de mel (pouco cooldown).',t:'+'},
+      {n:'Asas Agitadas',   d:'Você pode flutuar para cima ao segurar o botão de pular; cai lentamente ao soltar, a não ser que agache (não funciona na água).',t:'+'},
+      {n:'Ferrão',          d:'Tudo que você atacar com a mão vazia será envenenado.',t:'+'},
+      {n:'Poder do Pólen',  d:'Agachando e interagindo com uma flor com mão vazia, você ganha um efeito aleatório temporário (depende da flor).',t:'+'},
+      {n:'Corpo de Inseto', d:'Você tem metade da vida e tem meio bloco a menos de tamanho.',t:'-'},
+      {n:'Trabalhadora',    d:'Com metade da barra de fome ou menos, você ficará mais lento e mais fraco.',t:'-'},
+      {n:'Dieta Doce',      d:'Só pode comer Mel.',t:'-'},
+    ]
+  },
+  {
+    id:'starborne', name:'Starborne', icon:'⭐',
+    rgb:'165,105,255', cat:'especial', player:null,
+    abilities:[
+      {n:'Estrela Veloz',       d:'Pode condensar energia de estrela para ganhar velocidade enorme e criar um círculo para lançar entidades para o ar (poder primário).',t:'+'},
+      {n:'Estrela Cadente',     d:'Você pode atirar um raio estelar causando 10 de dano com o poder secundário (6 seg de cooldown).',t:'+'},
+      {n:'Nascido das Estrelas',d:'De noite, ao observar as estrelas, o cosmos garante regeneração, velocidade e pulo mais alto (a não ser que esteja agachado).',t:'+'},
+      {n:'Supernova',           d:'Toda a energia estelar acumulada precisa ir para algum lugar — ao morrer você EXPLODE, a não ser que esteja agachado. (Precisa estar exposto às estrelas para recuperar a energia.)',t:'~'},
+      {n:'Vácuo Frio',          d:'Dobro de dano em tudo relacionado ao fogo.',t:'-'},
+      {n:'Observador de Estrelas',d:'Fica lento quando não está exposto às estrelas.',t:'-'},
+      {n:'Não-Violento',        d:'Fica imobilizado ao tomar dano (???).',t:'-'},
+    ]
+  },
+  {
+    id:'strider', name:'Strider', icon:'🌋',
+    rgb:'240,105,50', cat:'nether', player:null,
+    abilities:[
+      {n:'Caminhante de Lava',d:'Você pode "andar" sobre a lava ao correr dentro dela para começar.',t:'+'},
+      {n:'Imunidade ao Fogo', d:'Você é imune a todos os tipos de dano de fogo.',t:'+'},
+      {n:'Passivo do Nether', d:'Blazes, Ghasts, Hoglins, Magma Cubes, Piglins e Wither Skeletons ignoram você, a menos que sejam provocados.',t:'+'},
+      {n:'Amante de Fungos',  d:'Você pode comer fungo distorcido ao se agachar sobre eles.',t:'+'},
+      {n:'Habitante do Nether',d:'Seu spawn natural será no Nether.',t:'~'},
+      {n:'Arrepio',           d:'Você é um pouco mais lento fora da lava.',t:'-'},
+      {n:'Hidrofobia',        d:'Você recebe dano ao longo do tempo ao entrar em contato com água.',t:'-'},
+    ]
+  },
+  {
+    id:'tmotd', name:'TMOTD', icon:'🦑',
+    rgb:'0,215,170', cat:'aquatico', player:null,
+    abilities:[
+      {n:'Tentáculo',        d:'Você possui um tridente que pode puxar coisas para mais perto de você.',t:'+'},
+      {n:'Monstro Marinho',  d:'Você causa mais dano enquanto está debaixo d\'água.',t:'+'},
+      {n:'Afinidade Aquática',d:'Você pode quebrar blocos debaixo d\'água como se estivesse em terra.',t:'+'},
+      {n:'Enredamento',      d:'Usando o Poder Primário, você pode congelar dois mobs próximos em raio de 4 blocos por 10 segundos (recarga de 1 minuto).',t:'+'},
+      {n:'Brânquias',        d:'Você pode respirar debaixo d\'água, mas se afoga em terra.',t:'~'},
+      {n:'Nadadeiras',       d:'Você nada mais rápido na água, mas se move um pouco mais devagar na terra.',t:'~'},
+      {n:'Último Suspiro',   d:'Você dropa uma poção de respiração aquática ao morrer, e não pode beber poções de respiração aquática.',t:'~'},
+    ]
+  },
+  {
+    id:'witherin', name:'Witherin', icon:'💀',
+    rgb:'120,185,120', cat:'sombrio', player:null,
+    abilities:[
+      {n:'Explosão Wither',        d:'Pode causar uma grande explosão usando o poder primário ou ao morrer sem estar agachado, aplicando Wither em tudo ao redor (recarga de 1 minuto).',t:'+'},
+      {n:'Consumo de Carvão',      d:'Pode consumir carvão ao agachar com ele na mão, recuperando dois pontos completos de fome (curto cooldown).',t:'+'},
+      {n:'Cavaleiro de Pedra',     d:'Você causa mais dano e minera mais rápido com ferramentas de pedra.',t:'+'},
+      {n:'Alto e Pesado',          d:'Você é meio bloco mais alto que humanos e um pouco mais lento.',t:'~'},
+      {n:'Características Herdadas',d:'Não é afetado por veneno nem pelo efeito Wither e não recebe dano de fogo ou lava, mas tem mais fome.',t:'~'},
+      {n:'Ferramentas Desconhecidas',d:'Não acostumado a ferramentas além de pedra — causa menos dano e minera mais devagar com outros tipos.',t:'-'},
+      {n:'Habitante do Nether',    d:'Seu spawn natural será no Nether e você fica mais fraco no mundo normal.',t:'-'},
+    ]
+  },
+  {
+    id:'wolfwalker-tame', name:'Lobisomem Domado', icon:'🐕',
+    rgb:'80,175,255', cat:'animal', player:null,
+    abilities:[
+      {n:'Lua Cheia',           d:'Uma magia estranha permite mudar de forma. Transforme-se em lobo com o Poder Primário e agache para voltar. Ao retornar, fica invisível por 3 segundos. Visão noturna na forma de lobo.',t:'+'},
+      {n:'Saudável',            d:'Devido ao exercício constante, você causa mais dano com força I permanente.',t:'+'},
+      {n:'Uivo Arrepiador',     d:'Com o Poder Secundário, solta um uivo fazendo com que mobs e jogadores em 15 blocos recebam fraqueza I e lentidão I por 15 segundos (recarga de 30 seg).',t:'+'},
+      {n:'Mudanças Corporais',  d:'Na forma de lobo, você ganha velocidade I ao correr.',t:'+'},
+      {n:'Sede de Sangue',      d:'Na forma de lobo, quando um animal passivo em 15 blocos estiver com vida baixa, você ganha força II e velocidade II por 15 segundos (recarga de 30 seg).',t:'+'},
+      {n:'Líder da Matilha',    d:'Quando perto de outros Wolfwalkers domesticados, você e eles recebem velocidade IV.',t:'+'},
+      {n:'Fotofobia',           d:'Medo da luz do dia — você recebe fraqueza II durante o dia.',t:'-'},
+      {n:'Corpo Menor, Menos Vida',d:'Na forma de lobo, sua vida é reduzida para sete corações cheios.',t:'-'},
+      {n:'Consumo de Energia',  d:'Devido ao esforço noturno, você sente fome mais rapidamente à noite.',t:'-'},
+      {n:'Transformação Anormal',d:'Não pode usar armadura durante a transformação; se estiver usando, ela será quebrada.',t:'-'},
+      {n:'Apetite Exigente',    d:'Apesar de ser humano durante o dia, você só pode comer carne à noite.',t:'-'},
+      {n:'Prata Machuca',       d:'Alergias a certos metais — você sofre dano lentamente ao segurar ferramentas de ferro ou usar armadura de ferro.',t:'-'},
+      {n:'Som Incomum',         d:'"??? — Um uivo assustador, mas de certa forma reconfortante, ecoa pelo ar..." (aparece no chat uma vez por noite na transformação).',t:'~'},
+      {n:'Aparência Domesticada',d:'Na forma de lobo, sua aparência será a de um lobo calmo não domesticado.',t:'~'},
+    ]
+  },
+  {
+    id:'wolfwalker-feral', name:'Lobisomem Feroz', icon:'🐺',
+    rgb:'205,30,30', cat:'animal', player:null,
+    abilities:[
+      {n:'Lua Cheia',           d:'Você se transforma incontrolavelmente em lobo à noite. Na forma de lobo, come carne crua que estiver segurando sem efeitos negativos.',t:'~'},
+      {n:'Saudável',            d:'Exercício constante garante força II permanente.',t:'+'},
+      {n:'Uivo Arrepiador',     d:'Com o poder primário, solta um uivo fazendo com que mobs e jogadores em 15 blocos recebam fraqueza I e lentidão I por 20 segundos (recarga de 30 seg).',t:'+'},
+      {n:'Mudanças Corporais',  d:'Na forma de lobo, você ganha velocidade II ao correr.',t:'+'},
+      {n:'Sede de Sangue',      d:'Na forma de lobo, quando um mob ou jogador em 15 blocos estiver com vida baixa, você ganha velocidade III e consumo de fome dobrado por 15 segundos (recarga de 30 seg).',t:'~'},
+      {n:'Líder da Matilha',    d:'Quando perto de outros lobisomens selvagens, você e eles recebem força III.',t:'+'},
+      {n:'Fotofobia',           d:'Medo da luz do dia — você recebe fraqueza II durante o dia.',t:'-'},
+      {n:'Corpo Menor, Menos Vida',d:'Na forma de lobo, sua vida é reduzida para sete corações cheios.',t:'-'},
+      {n:'Consumo de Energia',  d:'Você sente fome mais rapidamente à noite.',t:'-'},
+      {n:'Transformação Anormal',d:'Não pode usar armadura durante a transformação; se estiver usando, ela será quebrada.',t:'-'},
+      {n:'Apetite Exigente',    d:'Você só pode comer carne à noite.',t:'-'},
+      {n:'Prata Machuca',       d:'Sofre dano lentamente ao segurar ferramentas de ferro ou usar armadura de ferro.',t:'-'},
+      {n:'Som Incomum',         d:'"??? — Um uivo arrepiante ecoa pelo ar..." (aparece no chat uma vez por noite).',t:'~'},
+      {n:'Aparência Selvagem',  d:'Na forma de lobo, sua aparência será a de um lobo bravo não domesticado.',t:'~'},
+      {n:'Raiva Pura',          d:'Na forma de lobo, sua visão fica com um tom vermelho.',t:'~'},
+    ]
+  },
+  {
+    id:'redstone-bug', name:'Inseto de Redstone', icon:'⚡',
+    rgb:'255,60,60', cat:'mecanico', player:null,
+    abilities:[
+      {n:'Energizado',          d:'Ficar em cima de redstone energizada faz você se mover mais rápido, minerar mais rápido e regenerar fome ao longo do tempo.',t:'+'},
+      {n:'Criação de Cabos',    d:'Você acumula redstone lentamente no inventário, até um stack.',t:'+'},
+      {n:'Aura Energizada',     d:'Com o poder primário, você consome fome para gerar energia de redstone ao seu redor.',t:'+'},
+      {n:'Rastejador de Conduítes',d:'Você tem apenas um bloco de altura, perfeito para entrar em circuitos... e se alimentar.',t:'-'},
+      {n:'Apetite Mecânico',    d:'Você só pode consumir redstone ou blocos de redstone ao agachar segurando eles.',t:'-'},
+      {n:'Estação de Carregamento',d:'Você só pode dormir com um bloco de redstone abaixo dos seus pés.',t:'-'},
+      {n:'Desligamento',        d:'Dano por fome causa lentidão e cegueira em você.',t:'-'},
+    ]
+  },
+  {
+    id:'fallen-angel', name:'Anjo-Caído', icon:'🖤',
+    rgb:'255,190,0', cat:'sombrio', player:'Lucas',
+    abilities:[
+      {n:'Poder Antigo',     d:'Você ainda mantém parte da sua antiga força, causando mais dano e se movendo mais rápido no chão.',t:'+'},
+      {n:'Asas Rasgadas',    d:'Você possui asas naturais de elytra.',t:'+'},
+      {n:'Magia Negra',      d:'Use o poder primário para se lançar na direção em que estiver olhando, causando dano a tudo que atingir.',t:'+'},
+      {n:'Luz Infinita',     d:'Na primeira vez que você morrer, será revivido e causará um pequeno dano aos mobs próximos.',t:'+'},
+      {n:'Crepúsculo Eterno',d:'Partículas de estrelas negras se formam ao seu redor.',t:'~'},
+      {n:'Água Sagrada',     d:'Qualquer contato com água te deixa mais lento, mais fraco e incapaz de voar.',t:'-'},
+      {n:'Réquiem do Nether',d:'Você recebe 50% a mais de dano de fogo. Estar no Nether te deixa um pouco mais fraco.',t:'-'},
+      {n:'Coroa de Espinhos',d:'Todo dano que você recebe é aumentado em 25%.',t:'-'},
+    ]
+  },
+  {
+    id:'twin-sporeling', name:'Poros Gêmeos', icon:'🍄',
+    rgb:'200,60,80', cat:'nether', player:null,
+    abilities:[
+      {n:'Explosão de Esporos', d:'Com o poder primário, acesse uma de suas habilidades de esporo por tempo limitado. Use o poder novamente para desativar (há cooldown após voltar).',t:'+'},
+      {n:'Fúria Carmesim',      d:'Ao acessar seu lado Carmesim, você ganha muita força e recebe menos dano/repulsão de ataques, porém sua velocidade é reduzida.',t:'~'},
+      {n:'Mistério Distorcido', d:'Ao acessar seu lado Distorcido, você ganha mais velocidade e pressa, porém seu poder de ataque é reduzido.',t:'~'},
+      {n:'Cura por Veneno',     d:'Qualquer coisa que normalmente te envenenaria aplica regeneração em vez disso.',t:'+'},
+      {n:'Cheiro Repugnante',   d:'Hoglins e Sniffers evitam você.',t:'+'},
+      {n:'Fungo Misterioso',    d:'Você tem 7 corações de vida e é um pouco mais baixo que um humano.',t:'-'},
+      {n:'Raízes do Nether',    d:'Seu ponto de spawn natural será no Nether.',t:'~'},
+    ]
+  },
+  {
+    id:'krakkling', name:'Krakkling', icon:'🦈',
+    rgb:'30,165,225', cat:'aquatico', player:null,
+    abilities:[
+      {n:'Parentes do Krakken', d:'Enxerga claramente na água, nada mais rápido e nunca se afoga, porém só consegue prender a respiração em terra por 3 minutos.',t:'~'},
+      {n:'Mandíbulas Titânicas',d:'Ataques em alvos com vida cheia causam muito mais dano.',t:'+'},
+      {n:'Controle das Marés',  d:'Após atacar um mob na água, ele será puxado até você. Ataque novamente para soltá-lo. Mobs mais agressivos e jogadores podem se libertar após alguns segundos.',t:'+'},
+      {n:'Nascido do Mar',      d:'Na água você se cura mais rápido; em terra, você se cura e se move muito mais devagar.',t:'~'},
+      {n:'Monstro do Oceano',   d:'Ao escolher essa origem ou entrar no jogo, uma breve tempestade com trovões acontecerá.',t:'~'},
+      {n:'Apetite Colossal',    d:'Você consome fome muito mais rápido que o normal.',t:'-'},
+      {n:'Grande Bebê',         d:'Ainda não é um Krakken completo — você tem 3 blocos de altura, 12 corações de vida e não pode usar armaduras mais fortes que cota de malha.',t:'~'},
+      {n:'Fraqueza de Nascimento',d:'Você é mais fraco em biomas quentes em terra. Calor extremo faz sua respiração diminuir muito mais rápido.',t:'-'},
+    ]
+  },
+  {
+    id:'ghastling', name:'Ghastling', icon:'🎈',
+    rgb:'180,220,255', cat:'aereo', player:'Flopsfelps (Felipe)',
+    abilities:[
+      {n:'Mantenha-se Hidratado!',d:'Você possui uma barra de hidratação; se cheia, você tem 20 corações, mas conforme seca, sua vida diminui. Ficar na água recarrega a barra.',t:'~'},
+      {n:'Persiga os Céus',       d:'Você pode voar ao segurar o botão de pular e terá queda lenta permanente, a menos que esteja agachado.',t:'+'},
+      {n:'Arreio Resistente',     d:'Usar um capacete de couro faz com que você possa ser montado.',t:'~'},
+      {n:'Nascido da Água',       d:'Você pode ficar muito mais tempo sem se afogar, e caso comece a se afogar, sua fome é restaurada um pouco.',t:'+'},
+      {n:'Companheiros',          d:'Ghasts são neutros com você.',t:'+'},
+      {n:'Dieta Polar',           d:'Você só pode comer bolas de neve ou passar tempo nas nuvens para recuperar fome.',t:'-'},
+      {n:'Estouro!',              d:'Seu corpo leve é mais vulnerável a espinhos e fogo. Você também cria uma rajada de vento ao morrer.',t:'-'},
+      {n:'Pressão',               d:'Você não pode equipar armadura de netherita nem elytra.',t:'-'},
+    ]
+  },
+  {
+    id:'baiacu', name:'Baiacu', icon:'🐡',
+    rgb:'255,175,0', cat:'aquatico', player:null,
+    abilities:[
+      {n:'Coisas de Peixe',          d:'Você pode respirar, enxergar e quebrar blocos normalmente debaixo d\'água.',t:'+'},
+      {n:'Inflar',                   d:'Você pode alternar entre forma pequena e grande com o poder primário. A forma grande recebe menos dano e causa dano a quem te atingir, mas nada mais devagar.',t:'+'},
+      {n:'Veneno, Meu Favorito',     d:'O efeito de veneno te cura em vez de causar dano.',t:'+'},
+      {n:'Prosperando sob Pressão',  d:'Com menos da metade da vida, qualquer dano de espinhos que você causar aplica veneno mortal.',t:'+'},
+      {n:'Pulmões Pequenos',         d:'Você recebe mais dano por sufocamento.',t:'-'},
+      {n:'Presa Natural',            d:'Nautilus irão te atacar ao te ver.',t:'-'},
+      {n:'Espaço na Cabeça',         d:'Como você precisa mudar de forma, não pode usar capacete.',t:'-'},
+    ]
+  },
+  {
+    id:'snow-face', name:'Cara da Neve', icon:'⛄',
+    rgb:'150,225,240', cat:'especial', player:null,
+    abilities:[
+      {n:'Surfista de Neve', d:'Usando o poder primário, ative o modo surfista de neve para ganhar velocidade ao correr (depende da temperatura). A fome drena mais rápido enquanto estiver ativo.',t:'+'},
+      {n:'Vibes Geladas',    d:'Monstros próximos ficam mais fracos ao seu redor e você consegue melhores trocas com aldeões.',t:'+'},
+      {n:'Ombro Frio',       d:'Ao atacar mobs, você aplica lentidão neles e apaga qualquer fogo.',t:'+'},
+      {n:'Corpo Frágil',     d:'Por ser feito de neve, você tem apenas 7 corações de vida e não apaga o fogo naturalmente.',t:'-'},
+      {n:'Cabeça de Abóbora',d:'Ao nascer, você terá uma abóbora na cabeça; pode clicar duas vezes agachando com uma tesoura para removê-la, mas não poderá equipar capacete depois.',t:'-'},
+    ]
+  },
+];
+
+/* ----------------------------------------------------------------
+   CATEGORY LABELS
+---------------------------------------------------------------- */
+const CAT_LABELS = {
+  neutro:'👤 Neutro', aereo:'🦅 Aéreo', aquatico:'🌊 Aquático',
+  nether:'🔥 Nether', animal:'🐾 Animal', sombrio:'💀 Sombrio',
+  mecanico:'⚙️ Mecânico', especial:'✨ Especial'
+};
+
+const TYPE_ICON = { '+':'✦', '-':'✖', '~':'◈' };
+
+/* ----------------------------------------------------------------
+   RENDER CARDS
+---------------------------------------------------------------- */
+const grid = document.getElementById('grid');
+
+ORIGINS.forEach((o, idx) => {
+  const pos = o.abilities.filter(a=>a.t==='+');
+  const neg = o.abilities.filter(a=>a.t==='-');
+  const neu = o.abilities.filter(a=>a.t==='~');
+
+  // preview pills — first 5 abilities
+  const pillsHTML = o.abilities.slice(0,5).map(a => {
+    const cls = a.t==='+'?'p': a.t==='-'?'n':'u';
+    return `<span class="pill ${cls}">${a.n}</span>`;
+  }).join('');
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.id = o.id;
+  card.dataset.cat = o.cat;
+  card.style.cssText = `--cr:${o.rgb}; animation-delay:${Math.min(idx*0.06, 1.5)}s`;
+
+  card.innerHTML = `
+    <div class="c-band"></div>
+    <div class="c-body">
+      <div class="c-head">
+        <div class="c-icon">${o.icon}</div>
+        <div class="c-info">
+          <div class="c-name">${o.name}</div>
+          ${o.player ? `<div class="c-player">✦ ${o.player}</div>` : ''}
+        </div>
+        <div class="c-badge">${CAT_LABELS[o.cat] || o.cat}</div>
+      </div>
+      ${o.abilities.length
+        ? `<div class="c-pills">${pillsHTML}${o.abilities.length>5?`<span class="pill u">+${o.abilities.length-5} mais</span>`:''}</div>`
+        : `<div class="c-pills"><span class="pill u" style="opacity:.5">Raça base — sem habilidades</span></div>`
+      }
+      <div class="c-foot">
+        <div class="c-counts">
+          ${pos.length?`<div class="cnt"><div class="dot p"></div>${pos.length} bônus</div>`:''}
+          ${neg.length?`<div class="cnt"><div class="dot n"></div>${neg.length} desvant.</div>`:''}
+          ${neu.length?`<div class="cnt"><div class="dot u"></div>${neu.length} únicas</div>`:''}
+          ${!o.abilities.length?`<div class="cnt" style="color:var(--muted)">Sem habilidades</div>`:''}
+        </div>
+        <div class="c-more">Ver detalhes ›</div>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener('click', () => openModal(o));
+  grid.insertBefore(card, document.getElementById('no-res'));
+});
+
+/* update total count */
+document.getElementById('cnt-total').textContent = ORIGINS.length;
+
+/* ----------------------------------------------------------------
+   MODAL
+---------------------------------------------------------------- */
+const overlay = document.getElementById('overlay');
+const modal   = document.getElementById('modal');
+
+function openModal(o) {
+  const pos = o.abilities.filter(a=>a.t==='+');
+  const neg = o.abilities.filter(a=>a.t==='-');
+  const neu = o.abilities.filter(a=>a.t==='~');
+
+  const buildRows = (list) => list.map(a => `
+    <div class="m-ab ${a.t==='+'?'p':a.t==='-'?'n':'u'}">
+      <span class="ab-ico">${TYPE_ICON[a.t]}</span>
+      <div class="ab-info">
+        <div class="ab-name">${a.n}</div>
+        <div class="ab-desc">${a.d}</div>
+      </div>
+    </div>
+  `).join('');
+
+  let bodyHTML = '';
+  if (!o.abilities.length) {
+    bodyHTML = `<div class="empty-origin">⚔️ A raça base do servidor.<br>Sem habilidades especiais.</div>`;
+  } else {
+    if (pos.length) bodyHTML += `
+      <div class="sec-label">✦ Habilidades Positivas (${pos.length})</div>
+      <div class="m-abilities">${buildRows(pos)}</div>`;
+    if (neu.length) bodyHTML += `
+      <div class="sec-label">◈ Características Únicas (${neu.length})</div>
+      <div class="m-abilities">${buildRows(neu)}</div>`;
+    if (neg.length) bodyHTML += `
+      <div class="sec-label">✖ Desvantagens (${neg.length})</div>
+      <div class="m-abilities">${buildRows(neg)}</div>`;
+  }
+
+  modal.style.setProperty('--mr', o.rgb);
+  modal.innerHTML = `
+    <div class="m-banner">
+      <button class="m-close" id="m-close">✕</button>
+      <div class="m-icon">${o.icon}</div>
+      <div class="m-title">
+        <div class="m-name">${o.name}</div>
+        <div class="m-meta">
+          <span class="c-badge" style="--cr:${o.rgb}">${CAT_LABELS[o.cat]||o.cat}</span>
+          ${o.player?`<span class="c-badge" style="--cr:200,200,200;font-style:italic">✦ ${o.player}</span>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="m-body">${bodyHTML}</div>
+  `;
+
+  overlay.classList.add('open');
+  document.getElementById('m-close').addEventListener('click', closeModal);
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ----------------------------------------------------------------
+   SEARCH + FILTER
+---------------------------------------------------------------- */
+const cards       = () => [...document.querySelectorAll('.card')];
+const searchEl    = document.getElementById('search');
+const noRes       = document.getElementById('no-res');
+const resInfo     = document.getElementById('results-info');
+let activeFilter  = 'all';
+
+function applyFilters() {
+  const query = searchEl.value.trim().toLowerCase();
+  let visible = 0;
+
+  cards().forEach(card => {
+    const id  = card.dataset.id;
+    const cat = card.dataset.cat;
+    const o   = ORIGINS.find(x => x.id === id);
+    if (!o) return;
+
+    const matchCat = activeFilter === 'all' || cat === activeFilter;
+    const haystack = (o.name + ' ' + o.abilities.map(a=>a.n+' '+a.d).join(' ')).toLowerCase();
+    const matchSearch = !query || haystack.includes(query);
+
+    if (matchCat && matchSearch) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  noRes.style.display = visible === 0 ? 'block' : 'none';
+  resInfo.textContent = query || activeFilter !== 'all'
+    ? `${visible} de ${ORIGINS.length} origens` : '';
+}
+
+searchEl.addEventListener('input', applyFilters);
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.f-btn');
+  if (!btn) return;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.f;
+  applyFilters();
+});
+
+/* ----------------------------------------------------------------
+   PARTICLE CANVAS
+---------------------------------------------------------------- */
+(function () {
+  const canvas = document.getElementById('canvas-bg');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+
+  const PARTICLES = [];
+  const COUNT     = 90;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < COUNT; i++) {
+    PARTICLES.push({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      alpha: Math.random() * 0.5 + 0.1,
+      col: ['130,140,255','180,100,255','0,200,220','255,200,80'][Math.floor(Math.random()*4)]
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    PARTICLES.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.col},${p.alpha})`;
+      ctx.fill();
+    });
+
+    // soft connecting lines
+    for (let i = 0; i < PARTICLES.length; i++) {
+      for (let j = i + 1; j < PARTICLES.length; j++) {
+        const dx = PARTICLES[i].x - PARTICLES[j].x;
+        const dy = PARTICLES[i].y - PARTICLES[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.beginPath();
+          ctx.moveTo(PARTICLES[i].x, PARTICLES[i].y);
+          ctx.lineTo(PARTICLES[j].x, PARTICLES[j].y);
+          ctx.strokeStyle = `rgba(100,110,255,${(1 - dist/100) * 0.07})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
